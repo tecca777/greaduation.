@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A Special Surprise</title>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        body {
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            font-family: 'Arial', sans-serif;
+            text-align: center;
+            overflow: hidden;
+        }
+
+        .container {
+            background: white;
+            padding: 2rem;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            max-width: 90%; /* Increased from 500px to allow more space */
+            width: 600px;
+            min-height: 300px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            z-index: 10;
+            box-sizing: border-box;
+        }
+
+        h1 {
+            font-size: 1.8rem;
+            word-wrap: break-word; /* Ensures long text wraps to the next line */
+            overflow-wrap: break-word;
+            margin-bottom: 20px;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            align-items: center;
+            margin-top: 30px;
+            min-height: 150px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            white-space: normal; /* Allows button text to wrap if it gets too big */
+        }
+
+        .btn-start { background: #3498db; color: white; padding: 15px 30px; font-size: 1.2rem; }
+        .btn-yes { background: #27ae60; color: white; padding: 12px 25px; }
+        .btn-no { background: #e74c3c; color: white; padding: 12px 25px; }
+
+        #question-section, #gift-content { display: none; }
+        img { width: 100%; border-radius: 10px; margin: 15px 0; }
+
+        #player { position: absolute; top: -1000px; left: -1000px; }
+    </style>
+</head>
+<body>
+
+    <div id="player"></div>
+
+    <div class="container" id="start-screen">
+        <h1>For Justine Rea 🎓</h1>
+        <p>Open it to see what's inside.</p>
+        <button class="btn btn-start" onclick="startEverything()">Open Gift</button>
+    </div>
+
+    <div class="container" id="question-section">
+        <h1 id="question-text">Graduate ka na ba tol?</h1>
+        <div class="button-group">
+            <button id="yesBtn" class="btn btn-yes" onclick="celebrate()">malamang</button>
+            <button id="noBtn" class="btn btn-no" onclick="nextLoop()">hindi pa e!! he.he.he</button>
+        </div>
+    </div>
+
+    <div class="container" id="gift-content">
+        <h1>Congrats tol sabi ko naman sayo e makakaya mo rin diba nakaya mo na</h1>
+        <img src="https://preview.redd.it/school-boy-reacts-v0-qqw96rf2qtu41.jpg?auto=webp&s=11819cd21bc127456bf75a255f9a509aec4ce39c" alt="Celebration">
+        <p>i am so proud of you neva eva doubt on yourself again.... stand proud!!! wala ka ng dapat patunayan pa!! CONGRATS ULIT (:</p>
+    </div>
+
+    <script>
+        var tag = document.createElement('script');
+        tag.src = "https://www.youtube.com/iframe_api";
+        var firstScriptTag = document.getElementsByTagName('script')[0];
+        firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
+
+        var player;
+        function onYouTubeIframeAPIReady() {
+            player = new YT.Player('player', {
+                height: '0',
+                width: '0',
+                videoId: 'uvGN8r0AFkw',
+                playerVars: { 
+                    'autoplay': 0, 
+                    'controls': 0, 
+                    'loop': 1, 
+                    'playlist': 'uvGN8r0AFkw',
+                    'start': 6
+                }
+            });
+        }
+
+        let currentStep = 0;
+        let yesSize = 16;
+
+        const questions = [
+            { q: "so anong gagawin ko?", yes: "balaka sa buhay mu... graduate nako", no: "wala, wala kang magagawa sa desisyon ko sa buhay" },
+            { q: "SML? (share mo lang)", yes: "uo nga", no: "ihhhhhh!!!! ang hirap kaya!" },
+            { q: "tigas mo naman sah!!! hanggang kelan pa?", yes: "oo na graduate na", no: "hindi na ata tol" }
+        ];
+
+        function startEverything() {
+            if (player && player.playVideo) {
+                player.unMute();
+                player.setVolume(100);
+                player.seekTo(6);
+                player.playVideo();
+            }
+            document.getElementById('start-screen').style.display = 'none';
+            document.getElementById('question-section').style.display = 'flex';
+        }
+
+        function nextLoop() {
+            const yesBtn = document.getElementById('yesBtn');
+            const noBtn = document.getElementById('noBtn');
+            const qText = document.getElementById('question-text');
+
+            yesSize += 35; // Slightly reduced growth so it doesn't break the screen too fast
+            yesBtn.style.fontSize = yesSize + "px";
+            yesBtn.style.padding = (yesSize / 2) + "px " + yesSize + "px";
+
+            if (currentStep < questions.length) {
+                qText.innerText = questions[currentStep].q;
+                yesBtn.innerText = questions[currentStep].yes;
+                noBtn.innerText = questions[currentStep].no;
+                currentStep++;
+            } else {
+                qText.innerText = "WALA KANG MAGAGAWA TOL AKO NA ANG MAGDEDESISYON AT ANG DESISYON KO AY GRADUATE KA NA!!!";
+                yesBtn.innerText = "OO NA PO GRADUATE NA 'KO!";
+                noBtn.innerText = "ayoko pa!";
+                
+                noBtn.style.transform = `scale(${Math.max(0.3, 1 - (yesSize/600))})`;
+                noBtn.style.opacity = "0.8";
+
+                if (yesSize > 400) {
+                    noBtn.style.display = 'none';
+                    qText.innerText = "WALA NA YUNG AYOKO PA. GRADUATE KA NA KASI! 😂";
+                }
+            }
+        }
+
+        function celebrate() {
+            document.getElementById('question-section').style.display = 'none';
+            document.getElementById('gift-content').style.display = 'flex';
+
+            confetti({
+                particleCount: 200,
+                spread: 100,
+                origin: { y: 0.6 }
+            });
+        }
+    </script>
+</body>
+</html>
